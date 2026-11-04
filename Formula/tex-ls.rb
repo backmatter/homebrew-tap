@@ -1,28 +1,28 @@
 class TexLs < Formula
   desc "LaTeX and BibTeX language server, formatter, and linter"
   homepage "https://github.com/backmatter/tex-ls"
-  version "0.1.5"
+  version "0.1.6"
   license "MIT"
 
   on_macos do
     on_arm do
-      url "https://github.com/backmatter/tex-ls/releases/download/v0.1.5/tex-ls-aarch64-apple-darwin.tar.gz"
-      sha256 "129c7e18203e855b1f72b894a3793481ddf30213d101ead7ba20414226422839"
+      url "https://github.com/backmatter/tex-ls/releases/download/v0.1.6/tex-ls-aarch64-apple-darwin.tar.gz"
+      sha256 "44e8cc187be439e0bb6329bfe6e31146e3fc20969c54e59a658477e45f901f2b"
     end
     on_intel do
-      url "https://github.com/backmatter/tex-ls/releases/download/v0.1.5/tex-ls-x86_64-apple-darwin.tar.gz"
-      sha256 "585b26d86bd6df24560defe350f8e514bd69a9b3137c450f04fb5d11d5db16a9"
+      url "https://github.com/backmatter/tex-ls/releases/download/v0.1.6/tex-ls-x86_64-apple-darwin.tar.gz"
+      sha256 "1253f37020b788afd1904a893b71cb44c41fdebf0ec815d443517dfa8bbe3402"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/backmatter/tex-ls/releases/download/v0.1.5/tex-ls-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "0200d8d5801351fe599c405bb7c82075bf22267ba16d3d8ddc79c6a66760ede0"
+      url "https://github.com/backmatter/tex-ls/releases/download/v0.1.6/tex-ls-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "d9490ba13a8384372edd63b7582cd0c4ec1e679e4fe4b518a8a1e3bee14890ed"
     end
     on_intel do
-      url "https://github.com/backmatter/tex-ls/releases/download/v0.1.5/tex-ls-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "866e4d695b9413b38270133dc4b4e2ceecc1f12329f802c9b6d443c86b74464b"
+      url "https://github.com/backmatter/tex-ls/releases/download/v0.1.6/tex-ls-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "8e017b53c4e2221f76d0c6e85371fd9db3e097e90543b69298debe5126a6be26"
     end
   end
 
