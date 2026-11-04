@@ -1,0 +1,67 @@
+name: Update tex-ls
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: update-tex-ls
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Check latest published release
+        id: release
+        run: |
+          tag=$(gh release view --repo backmatter/tex-ls --json tagName --jq .tagName)
+          RELEASE_TAG="$tag" python3 - <<'PYTHON'
+          import os
+          from pathlib import Path
+          import re
+
+          tag = os.environ["RELEASE_TAG"]
+          if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
+              raise SystemExit(f"Expected a stable release tag, got {tag!r}")
+          current = re.search('  version "(\\d+\\.\\d+\\.\\d+)"', Path('Formula/tex-ls.rb').read_text()).group(1)
+          version = lambda value: tuple(map(int, value.split(".")))
+          if version(tag[1:]) > version(current):
+              with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                  print(f"tag={tag}", file=output)
+          else:
+              print(f"tex-ls is current: v{current} (latest: {tag})")
+          PYTHON
+      - name: Check out release renderer
+        if: steps.release.outputs.tag != ''
+        uses: actions/checkout@v7
+        with:
+          repository: backmatter/tex-ls
+          ref: ${{ steps.release.outputs.tag }}
+          path: upstream
+          persist-credentials: false
+      - name: Render formula
+        if: steps.release.outputs.tag != ''
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          gh release download "$RELEASE_TAG" --repo backmatter/tex-ls --pattern SHA256SUMS --dir "$RUNNER_TEMP/tex-ls-release"
+          python3 upstream/scripts/render_homebrew_formula.py "$RELEASE_TAG" "$RUNNER_TEMP/tex-ls-release/SHA256SUMS" > Formula/tex-ls.rb
+      - name: Commit update and run downstream workflow
+        if: steps.release.outputs.tag != ''
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/tex-ls.rb
+          git commit -m "fix: update tex-ls to $RELEASE_TAG"
+          git push origin HEAD:main
+          # Pushes made with GITHUB_TOKEN do not trigger push workflows.
+          gh workflow run test.yml --ref main
