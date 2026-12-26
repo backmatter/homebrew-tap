@@ -1,34 +1,33 @@
 class TexLs < Formula
   desc "LaTeX and BibTeX language server, formatter, and linter"
   homepage "https://github.com/backmatter/tex-ls"
-  version "0.1.7"
+  version "0.1.8"
   license "MIT"
 
   on_macos do
     on_arm do
-      url "https://github.com/backmatter/tex-ls/releases/download/v0.1.7/tex-ls-aarch64-apple-darwin.tar.gz"
-      sha256 "c7388af977b035fe4ad1a884067caf126100b52d0939766358f8a758671011c8"
+      url "https://github.com/backmatter/tex-ls/releases/download/v0.1.8/tex-ls-aarch64-apple-darwin.tar.gz"
+      sha256 "7a907bc2ab698752f3b74312b2ceb267a1fa2a4f30c0dde65d0625b993547782"
     end
     on_intel do
-      url "https://github.com/backmatter/tex-ls/releases/download/v0.1.7/tex-ls-x86_64-apple-darwin.tar.gz"
-      sha256 "b56876f8ed4d517e366ce003a23fbafab0a078c7c6336b661a750503497b98f9"
+      url "https://github.com/backmatter/tex-ls/releases/download/v0.1.8/tex-ls-x86_64-apple-darwin.tar.gz"
+      sha256 "e04fa76338fd7856345d9da1cbdcca804c598ced9cb88d3e63ea74aa7b19eea0"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/backmatter/tex-ls/releases/download/v0.1.7/tex-ls-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "ad370e54ce1d72dec578458c65ec500eef618e5a3165c9df1b5d05edcbe4ef1f"
+      url "https://github.com/backmatter/tex-ls/releases/download/v0.1.8/tex-ls-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "70db7678b8cf7471e85993d1d00a703f402be0cc5f2f204fbd6ecbd586759086"
     end
     on_intel do
-      url "https://github.com/backmatter/tex-ls/releases/download/v0.1.7/tex-ls-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "6135e4676702cf72e93caf25c8dfce4174c7a30a2e271ba97cb956d242068592"
+      url "https://github.com/backmatter/tex-ls/releases/download/v0.1.8/tex-ls-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "5ea1cc776af389299ac0c910b9084b2426ec80d9433576fb905d0f964597590b"
     end
   end
 
   def install
     bin.install "tex-ls"
-    pkgshare.install "unicode-math.LICENSE", "unicode-math.NOTICE"
   end
 
   test do
@@ -36,6 +35,6 @@ class TexLs < Formula
     (testpath/"main.tex").write("\\section{Hello}\nA short paragraph.\n")
     system bin/"tex-ls", "--no-config", "format", "main.tex"
     system bin/"tex-ls", "--no-config", "format", "--check", "main.tex"
-    system bin/"tex-ls", "--no-config", "lint", "main.tex"
+    system bin/"tex-ls", "--no-config", "check", "main.tex"
   end
 end
