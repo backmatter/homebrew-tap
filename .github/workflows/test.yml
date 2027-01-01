@@ -18,3 +18,5 @@ jobs:
       - uses: Homebrew/actions/setup-homebrew@7001732169813b7bd296f39014e60fcc07f0ef9a
       - run: brew install backmatter/tap/tex-ls
       - run: brew test backmatter/tap/tex-ls
+      - run: brew install backmatter/tap/texe && brew test backmatter/tap/texe
+        if: runner.os == 'macOS'

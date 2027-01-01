@@ -1,0 +1,55 @@
+name: Update formulas
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Write the formula of each newer release
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          before=$(git rev-parse HEAD)
+          for name in tex-ls texe; do
+            tag=$(gh release view --repo "backmatter/$name" --json tagName --jq .tagName)
+            [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$name has the tag $tag"; exit 1; }
+            current=$(sed -n 's/^  version "\(.*\)"/\1/p' "Formula/$name.rb" 2> /dev/null || true)
+            newest=$(printf '%s\n' "$current" "${tag#v}" | sort -V | tail -1)
+            if [[ $newest == "$current" ]]; then
+              echo "$name is current: v$current (latest: $tag)"
+              continue
+            fi
+            release=$(mktemp -d)
+            gh release download "$tag" --repo "backmatter/$name" --pattern SHA256SUMS --dir "$release"
+            git clone --quiet --depth 1 --branch "$tag" "https://github.com/backmatter/$name" "$release/source"
+            if [[ $name == tex-ls ]]; then
+              python3 "$release/source/scripts/render_homebrew_formula.py" "$tag" "$release/SHA256SUMS" > Formula/tex-ls.rb
+            else
+              digest() { awk -v file="$1" '$2 == file || $2 == "*" file { print $1 }' "$release/SHA256SUMS"; }
+              arm=$(digest texe-aarch64-macos.tar.gz)
+              intel=$(digest texe-x86_64-macos.tar.gz)
+              [[ ${#arm} == 64 && ${#intel} == 64 ]]
+              sed "s/@VERSION@/${tag#v}/g; s/@SHA256_ARM@/$arm/; s/@SHA256_INTEL@/$intel/" \
+                "$release/source/packaging/homebrew/texe.rb.in" > Formula/texe.rb
+            fi
+            git add Formula
+            git commit -m "fix: update $name to $tag"
+          done
+          if [[ $(git rev-parse HEAD) != "$before" ]]; then
+            git push origin HEAD:main
+            # Pushes made with GITHUB_TOKEN do not trigger push workflows.
+            gh workflow run test.yml --ref main
+          fi
